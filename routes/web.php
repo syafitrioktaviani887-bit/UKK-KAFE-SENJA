@@ -3,32 +3,129 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BahanController;
-
-    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
-    Route::get('/login', [AuthController::class, 'showLogin']);
-
-    Route::post('/login',[AuthController::class, 'login'])->name('login.process');
-    
-
-    Route::get('/manager/dashboard', function () {
-        abort_unless(auth()->user()->role === 'manager', 403);
-        return view('manager.dashboard');
-    })->middleware('auth')->name('manager.dashboard');
+use App\Http\Controllers\MenuController;
+use App\Http\Controllers\ResepController;
+use App\Http\Controllers\StokMasukController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\PesananController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\ImportCsvController;
 
 
-    Route::get('/kasir/dashboard', function () {
-        abort_unless(auth()->user()->role === 'kasir', 403);
-        return view('kasir.dashboard');
-        })->middleware('auth')->name('kasir.dashboard');
+// LOGIN
+Route::get('/', [AuthController::class, 'showLogin'])
+    ->name('login');
+
+Route::get('/login', [AuthController::class, 'showLogin']);
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.process');
 
 
+// DASHBOARD
+Route::get('/manager/dashboard', function () {
+    abort_unless(auth()->user()->role === 'manager', 403);
+
+    return view('manager.dashboard');
+})->middleware('auth')->name('manager.dashboard');
+
+
+Route::get('/kasir/dashboard', function () {
+    abort_unless(auth()->user()->role === 'kasir', 403);
+
+    return view('kasir.dashboard');
+})->middleware('auth')->name('kasir.dashboard');
+
+
+// FITUR YANG MEMERLUKAN LOGIN
 Route::middleware(['auth'])->group(function () {
-    Route::get('/manager/bahan', [BahanController::class, 'index'])->name('manager.bahan.index');
-    Route::post('/manager/bahan', [BahanController::class, 'store'])->name('manager.bahan.store');
-    Route::put('/manager/bahan/{id_bahan}', [BahanController::class, 'update'])->name('manager.bahan.update');
-    Route::delete('/manager/bahan/{id_bahan}', [BahanController::class, 'destroy'])->name('manager.bahan.destroy');
-    });
 
-Route::post('/logout', [AuthController::class, 'logout'])  
-->middleware('auth')
-->name('logout');
+    // DATA BAHAN
+     Route::get('/manager/bahan', [BahanController::class, 'index'])
+        ->name('manager.bahan.index');
+
+    Route::get('/manager/bahan/{id_bahan}/edit', [BahanController::class, 'edit'])
+        ->name('manager.bahan.edit');
+
+    Route::put('/manager/bahan/{id_bahan}', [BahanController::class, 'update'])
+        ->name('manager.bahan.update');
+
+    Route::delete('/manager/bahan/{id_bahan}', [BahanController::class, 'destroy'])
+        ->name('manager.bahan.destroy');
+
+    // IMPORT CSV BAHAN
+    Route::post('/manager/bahan/import-csv', [ImportCsvController::class, 'importBahan'])
+        ->name('manager.bahan.import');
+
+
+    // DATA MENU
+    Route::get('/manager/menu', [MenuController::class, 'index'])
+        ->name('manager.menu.index');
+
+    Route::post('/manager/menu', [MenuController::class, 'store'])
+        ->name('manager.menu.store');
+
+    Route::put('/manager/menu/{id_menu}', [MenuController::class, 'update'])
+        ->name('manager.menu.update');
+
+    Route::delete('/manager/menu/{id_menu}', [MenuController::class, 'destroy'])
+        ->name('manager.menu.destroy');
+
+
+    // DATA RESEP
+    Route::get('/manager/resep', [ResepController::class, 'index'])
+        ->name('manager.resep.index');
+
+    Route::post('/manager/resep', [ResepController::class, 'store'])
+        ->name('manager.resep.store');
+
+    Route::put('/manager/resep/{id_resep}', [ResepController::class, 'update'])
+        ->name('manager.resep.update');
+
+    Route::delete('/manager/resep/{id_resep}', [ResepController::class, 'destroy'])
+        ->name('manager.resep.destroy');
+
+
+    // STOK MASUK
+    Route::get('/manager/stok-masuk', [StokMasukController::class, 'index'])
+        ->name('manager.stok_masuk.index');
+
+    Route::post('/manager/stok-masuk', [StokMasukController::class, 'store'])
+        ->name('manager.stok_masuk.store');
+
+    Route::put('/manager/stok-masuk/{id_stok_masuk}', [StokMasukController::class, 'update'])
+        ->name('manager.stok_masuk.update');
+
+    Route::delete('/manager/stok-masuk/{id_stok_masuk}', [StokMasukController::class, 'destroy'])
+        ->name('manager.stok_masuk.destroy');
+
+     // SUPPLIER API
+    Route::post('/manager/supplier/ambil-harga', [SupplierController::class, 'ambilHarga'])
+        ->name('manager.supplier.ambil_harga');
+
+
+        // SISTEM PEMESANAN
+    Route::get('/pesanan', [PesananController::class, 'index'])
+        ->name('pesanan.index');
+
+    Route::post('/pesanan', [PesananController::class, 'store'])
+        ->name('pesanan.store');
+
+    // MENGUBAH STATUS PESANAN
+    Route::put('/pesanan/{id_pesanan}/status', [PesananController::class, 'updateStatus'])
+        ->name('pesanan.status');
+
+    // MEMBATALKAN PESANAN
+    Route::put('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batal'])
+        ->name('pesanan.batal');
+
+    // LAPORAN MANAGER
+    Route::get('/manager/laporan', [LaporanController::class, 'index'])
+        ->name('manager.laporan.index');
+        });
+
+
+// LOGOUT
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');

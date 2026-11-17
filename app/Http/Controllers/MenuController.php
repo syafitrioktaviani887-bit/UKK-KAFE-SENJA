@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use App\Models\Menu;
+use App\Models\Resep;
+
+class MenuController extends Controller
+{
+    // Menampilkan seluruh data menu dan menghitung HPP
+    public function index()
+    {
+        abort_unless(auth()->user()->role === 'manager', 403);
+
+        $menus = Menu::orderBy('nama_menu', 'asc')->get();
+
+        foreach ($menus as $menu) {
+            $resep = Resep::with('bahan')
+                ->where('id_menu', $menu->id_menu)
+                ->get();
+
+            $hpp = 0;
+            $hargaLengkap = $resep->isNotEmpty();
+
+            foreach ($resep as $item) {
+                if (!$item->bahan || $item->bahan->harga_terakhir === null) {
+                    $hargaLengkap = false;
+                    continue;
+                }
+
+                $hpp += $item->jumlah_per_porsi
+                    * $item->bahan->harga_terakhir;
+            }
+
+            $menu->hpp = $hargaLengkap ? $hpp : null;
+
+            if ($hargaLengkap) {
+                $menu->keuntungan = $menu->harga - $hpp;
+
+                $menu->margin = $menu->harga > 0
+                    ? ($menu->keuntungan / $menu->harga) * 100
+                    : 0;
+            } else {
+                $menu->keuntungan = null;
+                $menu->margin = null;
+            }
+        }
+
+        return view('manager.menu.index', compact('menus'));
+    }
+
+    // Menambahkan menu
+    public function store(Request $request)
+    {
+        abort_unless(auth()->user()->role === 'manager', 403);
+
+        $data = $request->validate([
+            'kode_menu' => 'sometimes|nullable|string|max:255|unique:menus,kode_menu',
+            'nama_menu' => 'required|string|max:255|unique:menus,nama_menu',
+            'kategori' => 'sometimes|nullable|string|max:100',
+            'deskripsi' => 'nullable|string',
+            'harga' => 'required|numeric|min:0',
+            'status_aktif' => 'required|boolean',
+        ]);
+
+        Menu::create($data);
+
+        return redirect()
+            ->route('manager.menu.index')
+            ->with('success', 'Menu berhasil ditambahkan.');
+    }
+
+    // Memperbarui menu
+    public function update(Request $request, $id_menu)
+    {
+        abort_unless(auth()->user()->role === 'manager', 403);
+
+        $menu = Menu::findOrFail($id_menu);
+
+        $data = $request->validate([
+            'kode_menu' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:255',
+                Rule::unique('menus', 'kode_menu')
+                    ->ignore($menu->id_menu, 'id_menu'),
+            ],
+            'nama_menu' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('menus', 'nama_menu')
+                    ->ignore($menu->id_menu, 'id_menu'),
+            ],
+            'kategori' => 'sometimes|nullable|string|max:100',
+            'deskripsi' => 'nullable|string',
+            'harga' => 'required|numeric|min:0',
+            'status_aktif' => 'required|boolean',
+        ]);
+
+        $menu->update($data);
+
+        return redirect()
+            ->route('manager.menu.index')
+            ->with('success', 'Menu berhasil diperbarui.');
+    }
+
+    // Menghapus menu
+    public function destroy($id_menu)
+    {
+        abort_unless(auth()->user()->role === 'manager', 403);
+
+        $menu = Menu::findOrFail($id_menu);
+        $menu->delete();
+
+        return redirect()
+            ->route('manager.menu.index')
+            ->with('success', 'Menu berhasil dihapus.');
+    }
+}

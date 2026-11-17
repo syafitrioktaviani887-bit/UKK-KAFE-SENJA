@@ -10,6 +10,7 @@ class Bahan extends Model
     protected $primaryKey = 'id_bahan';
     protected $fillable = [
         'nama_bahan',
+        'kode_supplier',
         'satuan_dasar',
         'stok',
         'stok_minimum',
