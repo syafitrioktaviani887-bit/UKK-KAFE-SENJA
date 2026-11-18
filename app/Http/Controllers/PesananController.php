@@ -14,7 +14,7 @@ use App\Models\Bahan;
 
 class PesananController extends Controller
 {
-    // Menampilkan daftar pesanan
+    // Menampilkan daftar pesanan untuk Manager dan Kasir
     public function index()
     {
         abort_unless(
@@ -26,17 +26,18 @@ class PesananController extends Controller
             ->orderBy('tanggal_pesanan', 'desc')
             ->get();
 
-        return view('pesanan.index', compact('pesanans'));
+        // Menu aktif hanya dikirim untuk Kasir
+        $menus = auth()->user()->role === 'kasir'
+            ? Menu::where('status_aktif', true)->orderBy('nama_menu')->get()
+            : collect();
+
+        return view('pesanan.index', compact('pesanans', 'menus'));
     }
 
-
-    // Menyimpan pesanan baru dan mengurangi stok bahan
+    // Membuat pesanan hanya untuk Kasir
     public function store(Request $request)
     {
-        abort_unless(
-            in_array(auth()->user()->role, ['manager', 'kasir']),
-            403
-        );
+        abort_unless(auth()->user()->role === 'kasir', 403);
 
         $request->validate([
             'nama_pelanggan' => 'nullable|string|max:255',
@@ -53,7 +54,6 @@ class PesananController extends Controller
             $daftarMenu = [];
             $kebutuhanBahan = [];
 
-            // Membaca menu dan resep
             foreach ($request->menu as $item) {
 
                 $menu = Menu::where('id_menu', $item['id_menu'])
@@ -68,8 +68,7 @@ class PesananController extends Controller
 
                 $jumlah = (int) $item['jumlah'];
 
-                $resep = Resep::where('id_menu', $menu->id_menu)
-                    ->get();
+                $resep = Resep::where('id_menu', $menu->id_menu)->get();
 
                 if ($resep->isEmpty()) {
                     throw ValidationException::withMessages([
@@ -86,13 +85,9 @@ class PesananController extends Controller
                     'subtotal' => $totalItem,
                 ];
 
-                // Menghitung kebutuhan seluruh bahan
                 foreach ($resep as $itemResep) {
-
                     $idBahan = $itemResep->id_bahan;
-
-                    $kebutuhan = $itemResep->jumlah_per_porsi
-                        * $jumlah;
+                    $kebutuhan = $itemResep->jumlah_per_porsi * $jumlah;
 
                     if (!isset($kebutuhanBahan[$idBahan])) {
                         $kebutuhanBahan[$idBahan] = 0;
@@ -102,20 +97,15 @@ class PesananController extends Controller
                 }
             }
 
-            // Mengunci dan memeriksa stok bahan
             ksort($kebutuhanBahan);
 
-            $bahans = Bahan::whereIn(
-                'id_bahan',
-                array_keys($kebutuhanBahan)
-            )
+            $bahans = Bahan::whereIn('id_bahan', array_keys($kebutuhanBahan))
                 ->orderBy('id_bahan')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id_bahan');
 
             foreach ($kebutuhanBahan as $idBahan => $kebutuhan) {
-
                 $bahan = $bahans->get($idBahan);
 
                 if (!$bahan) {
@@ -135,12 +125,10 @@ class PesananController extends Controller
                 }
             }
 
-            // Menghitung biaya transaksi
             $biayaLayanan = $subtotal * 0.05;
             $pajak = ($subtotal + $biayaLayanan) * 0.10;
             $total = $subtotal + $biayaLayanan + $pajak;
 
-            // Menyimpan pesanan
             $pesanan = Pesanan::create([
                 'nama_pelanggan' => $request->nama_pelanggan,
                 'nomor_meja' => $request->nomor_meja,
@@ -153,9 +141,7 @@ class PesananController extends Controller
                 'tanggal_pesanan' => now(),
             ]);
 
-            // Menyimpan detail pesanan
             foreach ($daftarMenu as $item) {
-
                 DetailPesanan::create([
                     'id_pesanan' => $pesanan->id_pesanan,
                     'id_menu' => $item['menu']->id_menu,
@@ -166,11 +152,8 @@ class PesananController extends Controller
                 ]);
             }
 
-            // Mengurangi stok bahan otomatis
             foreach ($kebutuhanBahan as $idBahan => $kebutuhan) {
-
                 $bahan = $bahans->get($idBahan);
-
                 $bahan->stok -= $kebutuhan;
                 $bahan->save();
             }
@@ -181,14 +164,10 @@ class PesananController extends Controller
             ->with('success', 'Pesanan berhasil dibuat dan stok bahan telah diperbarui.');
     }
 
-
-    // Mengubah status pesanan
+    // Mengubah status pesanan hanya untuk Kasir
     public function updateStatus(Request $request, $id_pesanan)
     {
-        abort_unless(
-            in_array(auth()->user()->role, ['manager', 'kasir']),
-            403
-        );
+        abort_unless(auth()->user()->role === 'kasir', 403);
 
         $request->validate([
             'status' => 'required|in:Diproses,Selesai',
@@ -213,14 +192,10 @@ class PesananController extends Controller
             ->withErrors('Perubahan status pesanan tidak diperbolehkan.');
     }
 
-
-    // Membatalkan pesanan dan mengembalikan stok bahan
+    // Membatalkan pesanan hanya untuk Kasir
     public function batal($id_pesanan)
     {
-        abort_unless(
-            in_array(auth()->user()->role, ['manager', 'kasir']),
-            403
-        );
+        abort_unless(auth()->user()->role === 'kasir', 403);
 
         DB::transaction(function () use ($id_pesanan) {
 
@@ -228,7 +203,6 @@ class PesananController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Pesanan hanya bisa dibatalkan jika statusnya Baru
             if ($pesanan->status != 'Baru') {
                 throw ValidationException::withMessages([
                     'pesanan' => 'Pesanan hanya bisa dibatalkan saat status Baru.',
@@ -236,21 +210,14 @@ class PesananController extends Controller
             }
 
             $pesanan->load('detailPesanans');
-
             $kebutuhanBahan = [];
 
-            // Menghitung kembali bahan yang digunakan
             foreach ($pesanan->detailPesanans as $detail) {
-
-                $reseps = Resep::where('id_menu', $detail->id_menu)
-                    ->get();
+                $reseps = Resep::where('id_menu', $detail->id_menu)->get();
 
                 foreach ($reseps as $resep) {
-
                     $idBahan = $resep->id_bahan;
-
-                    $jumlah = $resep->jumlah_per_porsi
-                        * $detail->jumlah;
+                    $jumlah = $resep->jumlah_per_porsi * $detail->jumlah;
 
                     if (!isset($kebutuhanBahan[$idBahan])) {
                         $kebutuhanBahan[$idBahan] = 0;
@@ -266,21 +233,15 @@ class PesananController extends Controller
                 ]);
             }
 
-            // Mengunci data bahan
             ksort($kebutuhanBahan);
 
-            $bahans = Bahan::whereIn(
-                'id_bahan',
-                array_keys($kebutuhanBahan)
-            )
+            $bahans = Bahan::whereIn('id_bahan', array_keys($kebutuhanBahan))
                 ->orderBy('id_bahan')
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id_bahan');
 
-            // Mengembalikan stok bahan
             foreach ($kebutuhanBahan as $idBahan => $jumlah) {
-
                 $bahan = $bahans->get($idBahan);
 
                 if (!$bahan) {
@@ -293,7 +254,6 @@ class PesananController extends Controller
                 $bahan->save();
             }
 
-            // Mengubah status menjadi Dibatalkan
             $pesanan->status = 'Dibatalkan';
             $pesanan->save();
         });
