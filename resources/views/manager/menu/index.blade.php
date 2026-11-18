@@ -301,7 +301,7 @@
                 Pengelolaan Pesanan
             </a>
 
-            <a href="{{ route('manager.laporan.index') }}"
+            <a href="{{ route('manager.laporan.index') }}"  
                 class="{{ request()->routeIs('manager.laporan.*') ? 'active' : '' }}">
                 Laporan
             </a>

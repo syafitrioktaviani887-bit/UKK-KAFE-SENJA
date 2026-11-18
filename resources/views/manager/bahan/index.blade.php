@@ -547,7 +547,7 @@
 
         </div>
 
-        <!-- TOMBOL SUPPLIER DAN IMPORT CSV -->
+        <!-- TOMBOL SUPPLIER -->
         <div class="toolbar">
 
             <div>
@@ -559,7 +559,6 @@
 
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
 
-                <!-- TOMBOL SUPPLIER -->
                 <form
                     action="{{ route('manager.supplier.ambil_harga') }}"
                     method="POST"
@@ -573,10 +572,6 @@
                     </button>
 
                 </form>
-
-                <a href="#import-csv" class="btn btn-api">
-                    Import CSV
-                </a>
 
             </div>
 

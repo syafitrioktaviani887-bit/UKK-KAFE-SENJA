@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BahanController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ResepController;
@@ -22,14 +23,13 @@ Route::post('/login', [AuthController::class, 'login'])
     ->name('login.process');
 
 
-// DASHBOARD
-Route::get('/manager/dashboard', function () {
-    abort_unless(auth()->user()->role === 'manager', 403);
-
-    return view('manager.dashboard');
-})->middleware('auth')->name('manager.dashboard');
+// DASHBOARD MANAGER
+Route::get('/manager/dashboard', [DashboardController::class, 'index'])
+    ->middleware('auth')
+    ->name('manager.dashboard');
 
 
+// DASHBOARD KASIR
 Route::get('/kasir/dashboard', function () {
     abort_unless(auth()->user()->role === 'kasir', 403);
 
@@ -41,7 +41,7 @@ Route::get('/kasir/dashboard', function () {
 Route::middleware(['auth'])->group(function () {
 
     // DATA BAHAN
-     Route::get('/manager/bahan', [BahanController::class, 'index'])
+    Route::get('/manager/bahan', [BahanController::class, 'index'])
         ->name('manager.bahan.index');
 
     Route::get('/manager/bahan/{id_bahan}/edit', [BahanController::class, 'edit'])
@@ -99,12 +99,13 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/manager/stok-masuk/{id_stok_masuk}', [StokMasukController::class, 'destroy'])
         ->name('manager.stok_masuk.destroy');
 
-     // SUPPLIER API
+
+    // SUPPLIER API
     Route::post('/manager/supplier/ambil-harga', [SupplierController::class, 'ambilHarga'])
         ->name('manager.supplier.ambil_harga');
 
 
-        // SISTEM PEMESANAN
+    // SISTEM PEMESANAN
     Route::get('/pesanan', [PesananController::class, 'index'])
         ->name('pesanan.index');
 
@@ -119,10 +120,12 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batal'])
         ->name('pesanan.batal');
 
+
     // LAPORAN MANAGER
     Route::get('/manager/laporan', [LaporanController::class, 'index'])
         ->name('manager.laporan.index');
-        });
+
+});
 
 
 // LOGOUT

@@ -18,7 +18,7 @@ class BahanController extends Controller
         return view('manager.bahan.index', compact('bahans'));
     }
 
-    // Menampilkan halaman edit khusus
+    // Menampilkan halaman edit
     public function edit($id_bahan)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -28,26 +28,28 @@ class BahanController extends Controller
         return view('manager.bahan.edit', compact('bahan'));
     }
 
-    // Memperbarui stok dan stok minimum
+    // Memperbarui harga, stok, dan stok minimum
     public function update(Request $request, $id_bahan)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
 
-        $request->validate([
+        $validated = $request->validate([
+            'harga_terakhir' => 'nullable|numeric|min:0',
             'stok' => 'required|numeric|min:0',
             'stok_minimum' => 'required|numeric|min:0',
         ]);
 
         $bahan = Bahan::findOrFail($id_bahan);
 
-        $bahan->update($request->only([
-            'stok',
-            'stok_minimum',
-        ]));
+        $bahan->harga_terakhir = $validated['harga_terakhir'];
+        $bahan->stok = $validated['stok'];
+        $bahan->stok_minimum = $validated['stok_minimum'];
+
+        $bahan->save();
 
         return redirect()
             ->route('manager.bahan.index')
-            ->with('success', 'Data bahan berhasil diperbarui.');
+            ->with('success', 'Harga dan data bahan berhasil diperbarui.');
     }
 
     // Menghapus bahan
@@ -57,8 +59,6 @@ class BahanController extends Controller
 
         $bahan = Bahan::findOrFail($id_bahan);
 
-        // Bahan tidak boleh dihapus jika masih digunakan
-        // dalam resep atau riwayat stok masuk.
         $dipakaiResep = DB::table('reseps')
             ->where('id_bahan', $id_bahan)
             ->exists();

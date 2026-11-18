@@ -129,6 +129,12 @@
             margin-top: 22px;
         }
 
+        .info {
+            font-size: 12px;
+            color: #777;
+            margin-top: 6px;
+        }
+
         @media(max-width: 700px) {
             .form-grid {
                 grid-template-columns: 1fr;
@@ -153,8 +159,7 @@
         <a href="{{ route('manager.menu.index') }}">Data Menu</a>
         <a href="{{ route('manager.resep.index') }}">Data Resep</a>
         <a href="{{ route('manager.stok_masuk.index') }}">Stok Masuk</a>
-        <a href="#">Laporan</a>
-        <a href="#">Import CSV</a>
+        <a href="{{ route('manager.laporan.index') }}">Laporan</a>
     </nav>
 
     <form action="{{ route('logout') }}" method="POST" class="logout">
@@ -171,7 +176,7 @@
     <div class="content">
 
         <h2>{{ $bahan->nama_bahan }}</h2>
-        <p>Perbarui stok dan stok minimum bahan.</p>
+        <p>Perbarui harga, stok, dan stok minimum bahan.</p>
 
         @if($errors->any())
             <div class="error">
@@ -213,12 +218,14 @@
                 </div>
 
                 <div>
-                    <label>Harga Terakhir</label>
-                    <input type="text"
-                           value="{{ $bahan->harga_terakhir !== null
-                                ? 'Rp ' . number_format($bahan->harga_terakhir, 2, ',', '.')
-                                : '-' }}"
-                           readonly>
+                    <label>Harga Terakhir (Rp)</label>
+                    <input type="number"
+                           name="harga_terakhir"
+                           min="0"
+                           step="0.01"
+                           value="{{ old('harga_terakhir', $bahan->harga_terakhir) }}"
+                           placeholder="Masukkan harga bahan">
+                    <p class="info">Harga dapat diubah secara manual.</p>
                 </div>
 
                 <div>

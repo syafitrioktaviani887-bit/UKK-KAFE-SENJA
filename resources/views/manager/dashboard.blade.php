@@ -271,25 +271,25 @@
             <div class="card">
                 <div class="icon">🫘</div>
                 <h3>Total Bahan</h3>
-                <p>50</p>
+                <p>{{ $totalBahan }}</p>
             </div>
 
             <div class="card">
                 <div class="icon">☰</div>
                 <h3>Total Menu</h3>
-                <p>20</p>
+                <p>{{ $totalMenu }}</p>
             </div>
 
             <div class="card">
                 <div class="icon">🛒</div>
                 <h3>Pesanan Hari Ini</h3>
-                <p>120</p>
+                <p>{{ $pesananHariIni }}</p>
             </div>
 
             <div class="card">
                 <div class="icon">📉</div>
                 <h3>Stok Menipis</h3>
-                <p>3</p>
+                <p>{{ $jumlahStokMenipis }}</p>
             </div>
 
         </div>
@@ -310,23 +310,25 @@
                     </thead>
 
                     <tbody>
-                        <tr>
-                            <td>Susu</td>
-                            <td>1.000 ml</td>
-                            <td>2.000 ml</td>
-                        </tr>
-
-                        <tr>
-                            <td>Kopi</td>
-                            <td>500 g</td>
-                            <td>1.000 g</td>
-                        </tr>
-
-                        <tr>
-                            <td>Gula</td>
-                            <td>1.000 g</td>
-                            <td>2.000 g</td>
-                        </tr>
+                        @forelse ($stokMenipis as $bahan)
+                            <tr>
+                                <td>{{ $bahan->nama_bahan }}</td>
+                                <td>
+                                    {{ rtrim(rtrim(number_format((float) $bahan->stok, 2, ',', '.'), '0'), ',') }}
+                                    {{ $bahan->satuan_dasar }}
+                                </td>
+                                <td>
+                                    {{ rtrim(rtrim(number_format((float) $bahan->stok_minimum, 2, ',', '.'), '0'), ',') }}
+                                    {{ $bahan->satuan_dasar }}
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="3" style="text-align: center;">
+                                    Tidak ada stok menipis
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
