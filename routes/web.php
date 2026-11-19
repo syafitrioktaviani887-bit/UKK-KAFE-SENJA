@@ -58,7 +58,7 @@ Route::middleware(['auth'])->group(function () {
         ->name('manager.bahan.import');
 
 
-    // DATA MENU
+    // DATA MENU MANAGER
     Route::get('/manager/menu', [MenuController::class, 'index'])
         ->name('manager.menu.index');
 
@@ -70,6 +70,11 @@ Route::middleware(['auth'])->group(function () {
 
     Route::delete('/manager/menu/{id_menu}', [MenuController::class, 'destroy'])
         ->name('manager.menu.destroy');
+
+
+    // DAFTAR MENU KASIR
+    Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])
+        ->name('kasir.menu.index');
 
 
     // DATA RESEP
@@ -112,11 +117,9 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/pesanan', [PesananController::class, 'store'])
         ->name('pesanan.store');
 
-    // MENGUBAH STATUS PESANAN
     Route::put('/pesanan/{id_pesanan}/status', [PesananController::class, 'updateStatus'])
         ->name('pesanan.status');
 
-    // MEMBATALKAN PESANAN
     Route::put('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batal'])
         ->name('pesanan.batal');
 

@@ -17,7 +17,6 @@
             color: #333;
         }
 
-        /* SIDEBAR */
         .sidebar {
             width: 248px;
             height: 100vh;
@@ -65,7 +64,6 @@
             background: #795548;
         }
 
-        /* LOGOUT */
         .logout {
             position: absolute;
             bottom: 25px;
@@ -87,7 +85,6 @@
             background: #842029;
         }
 
-        /* KONTEN UTAMA */
         .main {
             margin-left: 248px;
             padding: 30px 34px;
@@ -95,7 +92,7 @@
         }
 
         .header {
-            margin-bottom: 35px;
+            margin-bottom: 30px;
         }
 
         .header h1 {
@@ -113,9 +110,102 @@
             padding: 28px;
             border-radius: 11px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
         }
 
-        /* NOTIFIKASI */
+        .card h2 {
+            margin-top: 0;
+            margin-bottom: 22px;
+            font-size: 21px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            outline: none;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #795548;
+        }
+
+        .menu-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 13px;
+        }
+
+        .menu-item .form-group {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .btn-tambah {
+            background: #795548;
+            margin-top: 15px;
+        }
+
+        .btn-hapus {
+            background: #c0392b;
+            margin-bottom: 0;
+        }
+
+        .btn-simpan {
+            background: #218838;
+            padding: 12px 20px;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .btn-proses {
+            background: #2980b9;
+        }
+
+        .btn-selesai {
+            background: #218838;
+        }
+
+        .btn-batal {
+            background: #c0392b;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
         .alert {
             padding: 13px;
             border-radius: 6px;
@@ -129,7 +219,6 @@
             color: #721c24;
         }
 
-        /* TABEL */
         .table-wrapper {
             overflow-x: auto;
         }
@@ -158,7 +247,6 @@
             background: #fafafa;
         }
 
-        /* STATUS */
         .status {
             display: inline-block;
             padding: 6px 10px;
@@ -187,33 +275,6 @@
             color: #721c24;
         }
 
-        /* TOMBOL AKSI */
-        .btn {
-            border: none;
-            padding: 8px 11px;
-            border-radius: 5px;
-            color: white;
-            cursor: pointer;
-            font-size: 12px;
-            margin: 2px;
-        }
-
-        .btn-proses {
-            background: #2980b9;
-        }
-
-        .btn-selesai {
-            background: #218838;
-        }
-
-        .btn-batal {
-            background: #c0392b;
-        }
-
-        .btn:hover {
-            opacity: 0.85;
-        }
-
         .aksi form {
             margin-bottom: 4px;
         }
@@ -239,13 +300,20 @@
                 left: 15px;
                 width: 160px;
             }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-item {
+                grid-template-columns: 1fr 1fr auto;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<!-- SIDEBAR -->
 <aside class="sidebar">
 
     <div class="logo">
@@ -256,44 +324,69 @@
 
     <nav class="menu">
 
-        <a href="{{ route('manager.dashboard') }}"
-            class="{{ request()->routeIs('manager.dashboard') ? 'active' : '' }}">
-            Dashboard
-        </a>
+        @if(auth()->user()->role === 'manager')
 
-        <a href="{{ route('manager.bahan.index') }}"
-            class="{{ request()->routeIs('manager.bahan.*') ? 'active' : '' }}">
-            Data Bahan
-        </a>
+            <a href="{{ route('manager.dashboard') }}"
+                class="{{ request()->routeIs('manager.dashboard') ? 'active' : '' }}">
+                Dashboard
+            </a>
 
-        <a href="{{ route('manager.menu.index') }}"
-            class="{{ request()->routeIs('manager.menu.*') ? 'active' : '' }}">
-            Data Menu
-        </a>
+            <a href="{{ route('manager.bahan.index') }}"
+                class="{{ request()->routeIs('manager.bahan.*') ? 'active' : '' }}">
+                Data Bahan
+            </a>
 
-        <a href="{{ route('manager.resep.index') }}"
-            class="{{ request()->routeIs('manager.resep.*') ? 'active' : '' }}">
-            Data Resep
-        </a>
+            <a href="{{ route('manager.menu.index') }}"
+                class="{{ request()->routeIs('manager.menu.*') ? 'active' : '' }}">
+                Data Menu
+            </a>
 
-        <a href="{{ route('manager.stok_masuk.index') }}"
-            class="{{ request()->routeIs('manager.stok_masuk.*') ? 'active' : '' }}">
-            Stok Masuk
-        </a>
+            <a href="{{ route('manager.resep.index') }}"
+                class="{{ request()->routeIs('manager.resep.*') ? 'active' : '' }}">
+                Data Resep
+            </a>
 
-        <a href="{{ route('pesanan.index') }}"
-            class="{{ request()->routeIs('pesanan.*') ? 'active' : '' }}">
-            Pengelolaan Pesanan
-        </a>
+            <a href="{{ route('manager.stok_masuk.index') }}"
+                class="{{ request()->routeIs('manager.stok_masuk.*') ? 'active' : '' }}">
+                Stok Masuk
+            </a>
 
-        <a href="{{ route('manager.laporan.index') }}"
-            class="{{ request()->routeIs('manager.laporan.*') ? 'active' : '' }}">
-            Laporan
-        </a>
+            <a href="{{ route('pesanan.index') }}" class="active">
+                Pengelolaan Pesanan
+            </a>
 
-        <a href="{{ route('manager.bahan.index') }}#import-csv">
-            Import CSV
-        </a>
+            <a href="{{ route('manager.laporan.index') }}"
+                class="{{ request()->routeIs('manager.laporan.*') ? 'active' : '' }}">
+                Laporan
+            </a>
+
+            <a href="{{ route('manager.bahan.index') }}#import-csv">
+                Import CSV
+            </a>
+
+        @elseif(auth()->user()->role === 'kasir')
+
+            <a href="{{ route('kasir.dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ route('kasir.menu.index') }}">
+                Daftar Menu
+            </a>
+
+            <a href="{{ route('pesanan.index') }}" class="active">
+                Pengelolaan Pesanan
+            </a>
+
+            <a href="#">
+                Data Pelanggan
+            </a>
+
+            <a href="#">
+                Reset Password Pelanggan
+            </a>
+
+        @endif
 
     </nav>
 
@@ -304,7 +397,6 @@
 
 </aside>
 
-<!-- KONTEN UTAMA -->
 <main class="main">
 
     <div class="header">
@@ -312,21 +404,125 @@
         <p>Kelola dan pantau pesanan Kedai Kopi Senja.</p>
     </div>
 
+    @if(session('success'))
+        <div class="alert">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-error">
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
+    {{-- FORM BUAT PESANAN KHUSUS KASIR --}}
+    @if(auth()->user()->role === 'kasir')
+
+        <div class="card">
+
+            <h2>Buat Pesanan Baru</h2>
+
+            <form action="{{ route('pesanan.store') }}" method="POST">
+                @csrf
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Nama Pelanggan</label>
+                        <input
+                            type="text"
+                            name="nama_pelanggan"
+                            placeholder="Masukkan nama pelanggan (opsional)"
+                            value="{{ old('nama_pelanggan') }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nomor Meja</label>
+                        <select name="nomor_meja" required>
+                            <option value="">Pilih Nomor Meja</option>
+                            @for($i = 1; $i <= 10; $i++)
+                                <option value="{{ $i }}"
+                                    {{ old('nomor_meja') == $i ? 'selected' : '' }}>
+                                    Meja {{ $i }}
+                                </option>
+                            @endfor
+                        </select>
+                    </div>
+
+                </div>
+
+                <h3>Daftar Menu Pesanan</h3>
+
+                <div id="daftar-menu">
+
+                    <div class="menu-item">
+
+                        <div class="form-group">
+                            <label>Pilih Menu</label>
+                            <select name="menu[0][id_menu]" required>
+                                <option value="">Pilih Menu</option>
+
+                                @foreach($menus as $menu)
+                                    <option value="{{ $menu->id_menu }}">
+                                        {{ $menu->nama_menu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                                    </option>
+                                @endforeach
+
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Jumlah</label>
+                            <input
+                                type="number"
+                                name="menu[0][jumlah]"
+                                min="1"
+                                value="1"
+                                required>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="btn btn-hapus"
+                            onclick="hapusMenu(this)"
+                            style="visibility:hidden">
+                            Hapus
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <button type="button" class="btn btn-tambah" onclick="tambahMenu()">
+                    + Tambah Menu
+                </button>
+
+                <div class="form-group" style="margin-top:25px; max-width:400px;">
+                    <label>Metode Pembayaran</label>
+                    <select name="metode_pembayaran" required>
+                        <option value="">Pilih Pembayaran</option>
+                        <option value="Tunai">Tunai</option>
+                        <option value="QRIS">QRIS</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-simpan">
+                    Buat Pesanan
+                </button>
+
+            </form>
+
+        </div>
+
+    @endif
+
+    {{-- TABEL DAFTAR PESANAN --}}
     <div class="card">
 
-        @if(session('success'))
-            <div class="alert">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if($errors->any())
-            <div class="alert alert-error">
-                @foreach($errors->all() as $error)
-                    <div>{{ $error }}</div>
-                @endforeach
-            </div>
-        @endif
+        <h2>Daftar Pesanan</h2>
 
         <div class="table-wrapper">
 
@@ -388,58 +584,59 @@
                             </td>
 
                             <td>
-                                <div class="aksi">
+                                @if(auth()->user()->role === 'kasir')
+                                    <div class="aksi">
 
-                                    @if($pesanan->status == 'Baru')
+                                        @if($pesanan->status == 'Baru')
 
-                                        <form
-                                            action="{{ route('pesanan.status', $pesanan->id_pesanan) }}"
-                                            method="POST">
+                                            <form
+                                                action="{{ route('pesanan.status', $pesanan->id_pesanan) }}"
+                                                method="POST">
+                                                @csrf
+                                                @method('PUT')
 
-                                            @csrf
-                                            @method('PUT')
+                                                <input type="hidden" name="status" value="Diproses">
 
-                                            <input type="hidden" name="status" value="Diproses">
+                                                <button class="btn btn-proses" type="submit">
+                                                    Proses
+                                                </button>
+                                            </form>
 
-                                            <button class="btn btn-proses" type="submit">
-                                                Proses
-                                            </button>
-                                        </form>
+                                            <form
+                                                action="{{ route('pesanan.batal', $pesanan->id_pesanan) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Batalkan pesanan ini?')">
+                                                @csrf
+                                                @method('PUT')
 
-                                        <form
-                                            action="{{ route('pesanan.batal', $pesanan->id_pesanan) }}"
-                                            method="POST"
-                                            onsubmit="return confirm('Batalkan pesanan ini?')">
+                                                <button class="btn btn-batal" type="submit">
+                                                    Batalkan
+                                                </button>
+                                            </form>
 
-                                            @csrf
-                                            @method('PUT')
+                                        @elseif($pesanan->status == 'Diproses')
 
-                                            <button class="btn btn-batal" type="submit">
-                                                Batalkan
-                                            </button>
-                                        </form>
+                                            <form
+                                                action="{{ route('pesanan.status', $pesanan->id_pesanan) }}"
+                                                method="POST">
+                                                @csrf
+                                                @method('PUT')
 
-                                    @elseif($pesanan->status == 'Diproses')
+                                                <input type="hidden" name="status" value="Selesai">
 
-                                        <form
-                                            action="{{ route('pesanan.status', $pesanan->id_pesanan) }}"
-                                            method="POST">
+                                                <button class="btn btn-selesai" type="submit">
+                                                    Selesaikan
+                                                </button>
+                                            </form>
 
-                                            @csrf
-                                            @method('PUT')
+                                        @else
+                                            <span>-</span>
+                                        @endif
 
-                                            <input type="hidden" name="status" value="Selesai">
-
-                                            <button class="btn btn-selesai" type="submit">
-                                                Selesaikan
-                                            </button>
-                                        </form>
-
-                                    @else
-                                        <span>-</span>
-                                    @endif
-
-                                </div>
+                                    </div>
+                                @else
+                                    <span>-</span>
+                                @endif
                             </td>
 
                         </tr>
@@ -460,6 +657,56 @@
     </div>
 
 </main>
+
+<script>
+    let nomorMenu = 1;
+
+    function tambahMenu() {
+        const daftarMenu = document.getElementById('daftar-menu');
+
+        const menuBaru = document.createElement('div');
+        menuBaru.className = 'menu-item';
+
+        menuBaru.innerHTML = `
+            <div class="form-group">
+                <label>Pilih Menu</label>
+                <select name="menu[${nomorMenu}][id_menu]" required>
+                    <option value="">Pilih Menu</option>
+                    @foreach($menus as $menu)
+                        <option value="{{ $menu->id_menu }}">
+                            {{ $menu->nama_menu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Jumlah</label>
+                <input
+                    type="number"
+                    name="menu[${nomorMenu}][jumlah]"
+                    min="1"
+                    value="1"
+                    required>
+            </div>
+
+            <button type="button" class="btn btn-hapus" onclick="hapusMenu(this)">
+                Hapus
+            </button>
+        `;
+
+        daftarMenu.appendChild(menuBaru);
+        nomorMenu++;
+    }
+
+    function hapusMenu(button) {
+        const daftarMenu = document.getElementById('daftar-menu');
+
+        if (daftarMenu.children.length > 1) {
+            button.closest('.menu-item').remove();
+        }
+    }
+</script>
 
 </body>
 </html>

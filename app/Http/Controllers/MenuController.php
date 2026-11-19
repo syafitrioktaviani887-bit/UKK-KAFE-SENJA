@@ -9,7 +9,7 @@ use App\Models\Resep;
 
 class MenuController extends Controller
 {
-    // Menampilkan seluruh data menu dan menghitung HPP
+    // MENAMPILKAN SELURUH DATA MENU MANAGER DAN MENGHITUNG HPP
     public function index()
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -51,7 +51,17 @@ class MenuController extends Controller
         return view('manager.menu.index', compact('menus'));
     }
 
-    // Menambahkan menu
+    // MENAMPILKAN DAFTAR MENU UNTUK KASIR
+    public function kasirIndex()
+    {
+        abort_unless(auth()->user()->role === 'kasir', 403);
+
+        $menus = Menu::orderBy('nama_menu', 'asc')->get();
+
+        return view('kasir.menu.index', compact('menus'));
+    }
+
+    // MENAMBAHKAN MENU
     public function store(Request $request)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -72,7 +82,7 @@ class MenuController extends Controller
             ->with('success', 'Menu berhasil ditambahkan.');
     }
 
-    // Memperbarui menu
+    // MEMPERBARUI MENU
     public function update(Request $request, $id_menu)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -108,7 +118,7 @@ class MenuController extends Controller
             ->with('success', 'Menu berhasil diperbarui.');
     }
 
-    // Menghapus menu
+    // MENGHAPUS MENU
     public function destroy($id_menu)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
