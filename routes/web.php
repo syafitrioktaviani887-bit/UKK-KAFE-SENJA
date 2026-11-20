@@ -11,7 +11,8 @@ use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\ImportCsvController;
-
+use App\Http\Controllers\KasirController;
+use App\Http\Controllers\PelangganController;
 
 // LOGIN
 Route::get('/', [AuthController::class, 'showLogin'])
@@ -28,13 +29,10 @@ Route::get('/manager/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('manager.dashboard');
 
-
 // DASHBOARD KASIR
-Route::get('/kasir/dashboard', function () {
-    abort_unless(auth()->user()->role === 'kasir', 403);
-
-    return view('kasir.dashboard');
-})->middleware('auth')->name('kasir.dashboard');
+Route::get('/kasir/dashboard', [KasirController::class, 'index'])
+    ->middleware('auth')
+    ->name('kasir.dashboard');
 
 
 // FITUR YANG MEMERLUKAN LOGIN
@@ -71,12 +69,26 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/manager/menu/{id_menu}', [MenuController::class, 'destroy'])
         ->name('manager.menu.destroy');
 
+    // IMPORT CSV MENU
+    Route::post('/manager/menu/import-csv', [MenuController::class, 'importMenu'])
+        ->name('manager.menu.import');
+
 
     // DAFTAR MENU KASIR
     Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])
         ->name('kasir.menu.index');
 
 
+    // DATA PELANGGAN KASIR
+    Route::get('/kasir/pelanggan', [PelangganController::class, 'index'])
+        ->name('kasir.pelanggan.index');
+
+    // RESET PASSWORD PELANGGAN
+    Route::get('/kasir/reset-password-pelanggan', [PelangganController::class, 'resetPasswordIndex'])
+        ->name('kasir.pelanggan.reset');
+    Route::post('/kasir/reset-password-pelanggan/{id_pelanggan}', [PelangganController::class, 'resetPassword'])
+    ->name('kasir.pelanggan.reset.process');
+    
     // DATA RESEP
     Route::get('/manager/resep', [ResepController::class, 'index'])
         ->name('manager.resep.index');

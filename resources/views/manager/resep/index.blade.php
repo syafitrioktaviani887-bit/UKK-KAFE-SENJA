@@ -295,43 +295,27 @@
     <nav class="menu">
 
         <a href="{{ route('manager.dashboard') }}"
-            class="{{ request()->routeIs('manager.dashboard') ? 'active' : '' }}">
-            Dashboard
-        </a>
+            class="{{ request()->routeIs('manager.dashboard') ? 'active' : '' }}">Dashboard</a>
 
         <a href="{{ route('manager.bahan.index') }}"
-            class="{{ request()->routeIs('manager.bahan.*') ? 'active' : '' }}">
-            Data Bahan
-        </a>
+            class="{{ request()->routeIs('manager.bahan.*') ? 'active' : '' }}">Data Bahan</a>
 
         <a href="{{ route('manager.menu.index') }}"
-            class="{{ request()->routeIs('manager.menu.*') ? 'active' : '' }}">
-            Data Menu
-        </a>
+            class="{{ request()->routeIs('manager.menu.*') ? 'active' : '' }}">Data Menu</a>
 
         <a href="{{ route('manager.resep.index') }}"
-            class="{{ request()->routeIs('manager.resep.*') ? 'active' : '' }}">
-            Data Resep
-        </a>
+            class="{{ request()->routeIs('manager.resep.*') ? 'active' : '' }}">Data Resep</a>
 
         <a href="{{ route('manager.stok_masuk.index') }}"
-            class="{{ request()->routeIs('manager.stok_masuk.*') ? 'active' : '' }}">
-            Stok Masuk
-        </a>
+            class="{{ request()->routeIs('manager.stok_masuk.*') ? 'active' : '' }}">Stok Masuk</a>
 
         <a href="{{ route('pesanan.index') }}"
-            class="{{ request()->routeIs('pesanan.*') ? 'active' : '' }}">
-            Pengelolaan Pesanan
-        </a>
+            class="{{ request()->routeIs('pesanan.*') ? 'active' : '' }}">Pengelolaan Pesanan</a>
 
         <a href="{{ route('manager.laporan.index') }}"
-            class="{{ request()->routeIs('manager.laporan.*') ? 'active' : '' }}">
-            Laporan
-        </a>
+            class="{{ request()->routeIs('manager.laporan.*') ? 'active' : '' }}">Laporan</a>
 
-        <a href="{{ route('manager.bahan.index') }}#import-csv">
-            Import CSV
-        </a>
+        <a href="{{ route('manager.bahan.index') }}#import-csv">Import CSV</a>
 
     </nav>
 

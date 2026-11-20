@@ -218,25 +218,11 @@
 
     <nav class="menu">
 
-        <a href="{{ route('kasir.dashboard') }}">
-            Dashboard
-        </a>
-
-        <a href="{{ route('kasir.menu.index') }}" class="active">
-            Daftar Menu
-        </a>
-
-        <a href="{{ route('pesanan.index') }}">
-            Pengelolaan Pesanan
-        </a>
-
-        <a href="#">
-            Data Pelanggan
-        </a>
-
-        <a href="#">
-            Reset Password Pelanggan
-        </a>
+        <a href="{{ route('kasir.dashboard') }}">Dashboard</a>
+        <a href="{{ route('kasir.menu.index') }}" class="active">Daftar Menu</a>
+        <a href="{{ route('pesanan.index') }}">Pengelolaan Pesanan</a>
+        <a href="{{ route('kasir.pelanggan.index') }}">Data Pelanggan</a>
+        <a href="{{ route('kasir.pelanggan.reset') }}">Reset Password Pelanggan</a>
 
     </nav>
 

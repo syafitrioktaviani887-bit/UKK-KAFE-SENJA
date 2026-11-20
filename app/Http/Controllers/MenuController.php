@@ -61,6 +61,126 @@ class MenuController extends Controller
         return view('kasir.menu.index', compact('menus'));
     }
 
+    // IMPORT DATA MENU DARI CSV UKK
+    public function importMenu(Request $request)
+    {
+        abort_unless(auth()->user()->role === 'manager', 403);
+
+        $request->validate([
+            'file_csv' => 'required|file|mimes:csv,txt|max:5120',
+        ]);
+
+        $handle = fopen($request->file('file_csv')->getRealPath(), 'r');
+
+        if (!$handle) {
+            return redirect()
+                ->route('manager.menu.index')
+                ->with('error', 'File CSV tidak dapat dibaca.');
+        }
+
+        $header = fgetcsv($handle, 0, ',');
+
+        if (!$header) {
+            fclose($handle);
+
+            return redirect()
+                ->route('manager.menu.index')
+                ->with('error', 'File CSV kosong.');
+        }
+
+        // Membersihkan nama kolom dan BOM jika ada
+        $header = array_map(function ($kolom) {
+            return strtolower(trim(str_replace("\xEF\xBB\xBF", '', $kolom)));
+        }, $header);
+
+        $headerWajib = [
+            'kode',
+            'nama_menu',
+            'kategori',
+            'harga_jual',
+        ];
+
+        if ($header !== $headerWajib) {
+            fclose($handle);
+
+            return redirect()
+                ->route('manager.menu.index')
+                ->with('error', 'Format kolom CSV tidak sesuai. Gunakan file menu.csv dari UKK.');
+        }
+
+        $berhasil = 0;
+        $dilewati = 0;
+        $detail = [];
+
+        while (($row = fgetcsv($handle, 0, ',')) !== false) {
+
+            // Lewati baris kosong
+            if (count($row) === 1 && trim($row[0]) === '') {
+                continue;
+            }
+
+            if (count($row) !== count($header)) {
+                $dilewati++;
+                $detail[] = 'Baris dilewati karena jumlah kolom tidak sesuai.';
+                continue;
+            }
+
+            $dataCsv = array_combine($header, $row);
+
+            $kode = trim($dataCsv['kode']);
+            $nama = trim($dataCsv['nama_menu']);
+            $kategori = trim($dataCsv['kategori']);
+            $harga = trim($dataCsv['harga_jual']);
+
+            // Periksa kelengkapan data
+            if (
+                $kode === '' ||
+                $nama === '' ||
+                $kategori === '' ||
+                !is_numeric($harga) ||
+                $harga < 0
+            ) {
+                $dilewati++;
+                $detail[] = "Data menu {$nama} dilewati karena datanya tidak valid.";
+                continue;
+            }
+
+            // Periksa apakah kode atau nama menu sudah ada
+            $sudahAda = Menu::where('kode_menu', $kode)
+                ->orWhere('nama_menu', $nama)
+                ->exists();
+
+            if ($sudahAda) {
+                $dilewati++;
+                $detail[] = "Menu {$nama} dilewati karena sudah ada.";
+                continue;
+            }
+
+            // Simpan menu dari CSV
+            Menu::create([
+                'kode_menu' => $kode,
+                'nama_menu' => $nama,
+                'kategori' => $kategori,
+                'deskripsi' => null,
+                'harga' => $harga,
+                'status_aktif' => true,
+            ]);
+
+            $berhasil++;
+            $detail[] = "Menu {$nama} berhasil diimpor.";
+        }
+
+        fclose($handle);
+
+        return redirect()
+            ->route('manager.menu.index')
+            ->with('hasil_import_menu', [
+                'berhasil' => $berhasil,
+                'dilewati' => $dilewati,
+                'detail' => $detail,
+            ]);
+    }
+
     // MENAMBAHKAN MENU
     public function store(Request $request)
     {

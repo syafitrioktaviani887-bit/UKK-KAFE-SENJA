@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -18,7 +17,6 @@
             color: #333;
         }
 
-        /* SIDEBAR */
         .sidebar {
             width: 248px;
             height: 100vh;
@@ -71,7 +69,6 @@
             cursor: default;
         }
 
-        /* LOGOUT */
         .logout {
             position: absolute;
             bottom: 25px;
@@ -89,19 +86,13 @@
             cursor: pointer;
         }
 
-        .logout button:hover {
-            background: #842029;
-        }
-
-        /* KONTEN UTAMA */
         .main {
             margin-left: 248px;
             padding: 30px 34px;
-            min-width: 0;
         }
 
         .header {
-            margin-bottom: 35px;
+            margin-bottom: 30px;
         }
 
         .header h1 {
@@ -114,21 +105,80 @@
             color: #777;
         }
 
-        .card {
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
             background: white;
-            padding: 28px;
-            border-radius: 11px;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-left: 5px solid #795548;
+        }
+
+        .stat-card p {
+            margin: 0 0 12px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 28px;
+            color: #3b2922;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
 
-        .card h2 {
-            margin-top: 0;
+        .section h2 {
+            margin: 0 0 20px;
             font-size: 20px;
         }
 
-        .card p {
-            color: #777;
-            line-height: 1.6;
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f8f5f3;
+            color: #3b2922;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            background: #eee;
+        }
+
+        .kosong {
+            text-align: center;
+            color: #888;
+            padding: 25px;
+        }
+
+        @media(max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         @media(max-width: 850px) {
@@ -146,6 +196,20 @@
                 left: 15px;
                 width: 160px;
             }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .main {
+                overflow-x: auto;
+            }
         }
     </style>
 </head>
@@ -161,11 +225,11 @@
     </div>
 
     <nav class="menu">
-        <a href="{{ route('kasir.dashboard') }}" class="active"> Dashboard</a>
-        <a href="#" class="disabled"> Daftar Menu</a>
-        <a href="{{ route('pesanan.index') }}"> Pengelolaan Pesanan</a>
-        <a href="#" class="disabled"> Data Pelanggan</a>
-        <a href="#" class="disabled">Reset Password Pelanggan</a>
+        <a href="{{ route('kasir.dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ route('kasir.menu.index') }}">Daftar Menu</a>
+        <a href="{{ route('pesanan.index') }}">Pengelolaan Pesanan</a>
+        <a href="{{ route('kasir.pelanggan.index') }}">Data Pelanggan</a>
+        <a href="{{ route('kasir.pelanggan.reset') }}">Reset Password Pelanggan</a>
     </nav>
 
     <form action="{{ route('logout') }}" method="POST" class="logout">
@@ -182,13 +246,74 @@
         <p>Selamat datang di Kedai Kopi Senja.</p>
     </div>
 
-    <div class="card">
-        <h2>Selamat Datang, Kasir!</h2>
-        <p>
-            Selamat bekerja di Kedai Kopi Senja.
-            Silakan gunakan menu di sebelah kiri untuk
-            mengakses pengelolaan pesanan dan fitur Kasir lainnya.
-        </p>
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Pesanan Hari Ini</p>
+            <h2>{{ $totalPesanan }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pesanan Baru</p>
+            <h2>{{ $pesananBaru }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pesanan Diproses</p>
+            <h2>{{ $pesananDiproses }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pesanan Selesai</p>
+            <h2>{{ $pesananSelesai }}</h2>
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <h2>5 Pesanan Terbaru</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Meja</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Tanggal</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($pesananTerbaru as $index => $pesanan)
+                    <tr>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $pesanan->nama_pelanggan ?? '-' }}</td>
+                        <td>{{ $pesanan->nomor_meja ?? '-' }}</td>
+                        <td>Rp {{ number_format($pesanan->total, 0, ',', '.') }}</td>
+                        <td>
+                            <span class="status">
+                                {{ $pesanan->status }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ $pesanan->tanggal_pesanan
+                                ? \Carbon\Carbon::parse($pesanan->tanggal_pesanan)->format('d-m-Y H:i')
+                                : '-' }}
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="kosong">
+                            Belum ada pesanan.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+
     </div>
 
 </main>
