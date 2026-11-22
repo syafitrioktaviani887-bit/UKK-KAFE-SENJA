@@ -353,8 +353,8 @@
             <a href="{{ route('kasir.dashboard') }}">Dashboard</a>
             <a href="{{ route('kasir.menu.index') }}">Daftar Menu</a>
             <a href="{{ route('pesanan.index') }}" class="active">Pengelolaan Pesanan</a>
-            <a href="#">Data Pelanggan</a>
-            <a href="#">Reset Password Pelanggan</a>
+            <a href="{{ route('kasir.pelanggan.index') }}">Data Pelanggan</a>
+            <a href="{{ route('kasir.pelanggan.reset') }}">Reset Password Pelanggan</a>
 
         @endif
 

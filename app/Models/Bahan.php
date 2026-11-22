@@ -8,7 +8,9 @@ class Bahan extends Model
 {
     protected $table = 'bahans';
     protected $primaryKey = 'id_bahan';
+
     protected $fillable = [
+        'kode_bahan',
         'nama_bahan',
         'kode_supplier',
         'satuan_dasar',
@@ -18,5 +20,4 @@ class Bahan extends Model
         'tanggal_harga_terakhir',
         'status',
     ];
-    //
 }

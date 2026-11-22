@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Models\Bahan;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class ImportCsvController extends Controller
@@ -29,13 +29,13 @@ class ImportCsvController extends Controller
 
         if (!$header) {
             fclose($handle);
-
             return back()->with('error', 'File CSV kosong.');
         }
 
         // Membersihkan BOM dan spasi pada header
         $header = array_map(function ($item) {
-            return trim(preg_replace('/^\xEF\xBB\xBF/', '', $item));
+            $item = preg_replace('/^\xEF\xBB\xBF/', '', $item);
+            return trim($item);
         }, $header);
 
         $headerWajib = [
@@ -56,6 +56,7 @@ class ImportCsvController extends Controller
         }
 
         $berhasil = 0;
+        $diperbarui = 0;
         $dilewati = 0;
         $daftarDilewati = [];
         $nomorBaris = 1;
@@ -65,19 +66,19 @@ class ImportCsvController extends Controller
 
             if (count($row) !== count($header)) {
                 $dilewati++;
-                $daftarDilewati[] = "Baris {$nomorBaris}: jumlah kolom tidak sesuai.";
+                $daftarDilewati[] =
+                    "Baris {$nomorBaris}: jumlah kolom tidak sesuai.";
                 continue;
             }
 
             $data = array_combine($header, array_map('trim', $row));
 
             $kode = $data['kode'];
-            $nama = $data['nama_bahan'];
+            $nama = preg_replace('/\s+/', ' ', $data['nama_bahan']);
             $stok = $data['stok_awal'];
             $satuan = strtolower($data['satuan']);
             $harga = $data['harga_per_satuan'];
 
-            // Validasi data wajib
             if (
                 $kode === '' ||
                 $nama === '' ||
@@ -87,7 +88,8 @@ class ImportCsvController extends Controller
                 (float) $harga < 0
             ) {
                 $dilewati++;
-                $daftarDilewati[] = "Baris {$nomorBaris}: data kosong atau tidak valid.";
+                $daftarDilewati[] =
+                    "Baris {$nomorBaris}: data kosong atau tidak valid.";
                 continue;
             }
 
@@ -103,37 +105,55 @@ class ImportCsvController extends Controller
                 $satuanDasar = 'ml';
             } elseif (!in_array($satuan, ['g', 'ml', 'pcs'])) {
                 $dilewati++;
-                $daftarDilewati[] = "Baris {$nomorBaris}: satuan {$satuan} tidak dikenali.";
-                continue;
-            }
-
-            // Cek kode dan nama agar tidak terjadi duplikasi
-            $sudahAda = Bahan::where('kode_supplier', $kode)
-                ->orWhereRaw('LOWER(nama_bahan) = ?', [mb_strtolower($nama)])
-                ->exists();
-
-            if ($sudahAda) {
-                $dilewati++;
-                $daftarDilewati[] = "Baris {$nomorBaris}: {$nama} sudah ada di Data Bahan.";
+                $daftarDilewati[] =
+                    "Baris {$nomorBaris}: satuan {$satuan} tidak dikenali.";
                 continue;
             }
 
             try {
-                Bahan::create([
-                    'kode_supplier' => $kode,
-                    'nama_bahan' => $nama,
-                    'satuan_dasar' => $satuanDasar,
-                    'stok' => (float) $stok * $faktor,
-                    'stok_minimum' => 0,
-                    'harga_terakhir' => round((float) $harga / $faktor, 2),
-                    'tanggal_harga_terakhir' => now()->toDateString(),
-                    'status' => true,
-                ]);
+                DB::transaction(function () use (
+                    $kode,
+                    $nama,
+                    $stok,
+                    $faktor,
+                    $harga,
+                    $satuanDasar,
+                    &$berhasil,
+                    &$diperbarui
+                ) {
+                    $bahan = Bahan::where('kode_bahan', $kode)
+                        ->orWhereRaw(
+                            'LOWER(nama_bahan) = ?',
+                            [mb_strtolower($nama)]
+                        )
+                        ->first();
 
-                $berhasil++;
+                    $dataBahan = [
+                        'kode_bahan' => $kode,
+                        'nama_bahan' => $nama,
+                        'satuan_dasar' => $satuanDasar,
+                        'stok' => (float) $stok * $faktor,
+                        'harga_terakhir' => round(
+                            (float) $harga / $faktor,
+                            2
+                        ),
+                        'tanggal_harga_terakhir' => now()->toDateString(),
+                        'status' => true,
+                    ];
+
+                    if ($bahan) {
+                        $bahan->update($dataBahan);
+                        $diperbarui++;
+                    } else {
+                        $dataBahan['stok_minimum'] = 0;
+                        Bahan::create($dataBahan);
+                        $berhasil++;
+                    }
+                });
             } catch (Throwable $e) {
                 $dilewati++;
-                $daftarDilewati[] = "Baris {$nomorBaris}: gagal disimpan.";
+                $daftarDilewati[] =
+                    "Baris {$nomorBaris}: gagal disimpan. Periksa kode dan nama bahan.";
             }
         }
 
@@ -143,6 +163,7 @@ class ImportCsvController extends Controller
             ->route('manager.bahan.index')
             ->with('hasil_import', [
                 'berhasil' => $berhasil,
+                'diperbarui' => $diperbarui,
                 'dilewati' => $dilewati,
                 'detail' => $daftarDilewati,
             ]);

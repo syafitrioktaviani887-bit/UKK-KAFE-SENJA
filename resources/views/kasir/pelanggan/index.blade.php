@@ -169,7 +169,7 @@
         <a href="{{ route('kasir.menu.index') }}">Daftar Menu</a>
         <a href="{{ route('pesanan.index') }}">Pengelolaan Pesanan</a>
         <a href="{{ route('kasir.pelanggan.index') }}" class="active">Data Pelanggan</a>
-        <a href="#">Reset Password Pelanggan</a>
+        <a href="{{ route('kasir.pelanggan.reset') }}">Reset Password Pelanggan</a>
     </nav>
 
     <form action="{{ route('logout') }}" method="POST" class="logout">

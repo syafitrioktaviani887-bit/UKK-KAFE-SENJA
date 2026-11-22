@@ -343,6 +343,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="error">
+            {{ session('error') }}
+        </div>
+    @endif
+
     @if($errors->any())
         <div class="error">
             <ul>
@@ -352,6 +358,47 @@
             </ul>
         </div>
     @endif
+
+    <!-- FORM IMPORT CSV RESEP -->
+    <div class="card" id="import-csv">
+
+        <h2>Import CSV Resep</h2>
+
+        <p style="font-size:14px; color:#666; line-height:1.6;">
+            Unggah file resep.csv sesuai format soal UKK.
+            Kolom CSV: kode_menu, nama_bahan, takaran, satuan.
+        </p>
+
+        <form action="{{ route('manager.resep.import') }}"
+            method="POST"
+            enctype="multipart/form-data">
+
+            @csrf
+
+            <div class="form-group">
+                <label>Pilih File CSV Resep</label>
+
+                <input
+                    type="file"
+                    name="file_csv"
+                    accept=".csv,.txt"
+                    required
+                >
+            </div>
+
+            <button type="submit"
+                    onclick="return confirm('Yakin ingin mengimpor data resep dari CSV?')">
+                Import Resep
+            </button>
+
+        </form>
+
+        <p style="font-size:13px; color:#777; margin-top:15px;">
+            Catatan: Resep yang sudah ada tidak akan ditambahkan ulang.
+            Bahan yang tidak terdaftar atau satuannya tidak sesuai akan dilewati.
+        </p>
+
+    </div>
 
     <!-- FORM TAMBAH RESEP -->
     <div class="card">
@@ -426,7 +473,7 @@
 
         <hr>
 
-        <!-- DAFTAR RESEP -->
+        <!-- DAFTAR RESEP BERDASARKAN MENU -->
         <h2>Daftar Resep</h2>
 
         <div class="table-container">
@@ -436,86 +483,108 @@
                     <tr>
                         <th>No</th>
                         <th>Nama Menu</th>
-                        <th>Nama Bahan</th>
-                        <th>Jumlah per Porsi</th>
-                        <th>Aksi / Edit</th>
+                        <th>Daftar Bahan dan Takaran</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @forelse($reseps as $index => $resep)
+                    @php
+                        $kelompokResep = $reseps->groupBy('id_menu');
+                    @endphp
+
+                    @forelse($kelompokResep as $idMenu => $daftarResep)
 
                         <tr>
 
-                            <td>{{ $index + 1 }}</td>
+                            <td>{{ $loop->iteration }}</td>
 
                             <td>
-                                {{ $resep->menu->nama_menu ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $resep->bahan->nama_bahan ?? '-' }}
-                            </td>
-
-                            <td>
-                                {{ $resep->jumlah_per_porsi }}
-                                {{ $resep->bahan->satuan_dasar ?? '' }}
+                                <strong>
+                                    {{ $daftarResep->first()->menu->nama_menu ?? '-' }}
+                                </strong>
                             </td>
 
                             <td>
 
-                                <form
-                                    action="{{ route('manager.resep.update', $resep->id_resep) }}"
-                                    method="POST">
+                                @foreach($daftarResep as $resep)
 
-                                    @csrf
-                                    @method('PUT')
+                                    <div style="
+                                        padding: 12px;
+                                        margin-bottom: 8px;
+                                        background: #f8f5f2;
+                                        border-radius: 6px;
+                                    ">
 
-                                    <input
-                                        type="hidden"
-                                        name="id_menu"
-                                        value="{{ $resep->id_menu }}"
-                                    >
+                                        <strong>
+                                            {{ $resep->bahan->nama_bahan ?? '-' }}
+                                        </strong>
 
-                                    <input
-                                        type="hidden"
-                                        name="id_bahan"
-                                        value="{{ $resep->id_bahan }}"
-                                    >
+                                        — {{ $resep->jumlah_per_porsi }}
+                                        {{ $resep->bahan->satuan_dasar ?? '' }}
 
-                                    <label>Jumlah Bahan per Porsi</label>
+                                        <div style="
+                                            display: flex;
+                                            gap: 8px;
+                                            flex-wrap: wrap;
+                                            margin-top: 10px;
+                                        ">
 
-                                    <input
-                                        type="number"
-                                        name="jumlah_per_porsi"
-                                        value="{{ $resep->jumlah_per_porsi }}"
-                                        min="0.01"
-                                        step="0.01"
-                                        required
-                                    >
+                                            <form
+                                                action="{{ route('manager.resep.update', $resep->id_resep) }}"
+                                                method="POST"
+                                                style="display:flex; gap:6px; align-items:center;">
 
-                                    <button type="submit" class="btn-edit">
-                                        Simpan
-                                    </button>
+                                                @csrf
+                                                @method('PUT')
 
-                                </form>
+                                                <input
+                                                    type="hidden"
+                                                    name="id_menu"
+                                                    value="{{ $resep->id_menu }}"
+                                                >
 
-                                <br>
+                                                <input
+                                                    type="hidden"
+                                                    name="id_bahan"
+                                                    value="{{ $resep->id_bahan }}"
+                                                >
 
-                                <form
-                                    action="{{ route('manager.resep.destroy', $resep->id_resep) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus resep ini?')">
+                                                <input
+                                                    type="number"
+                                                    name="jumlah_per_porsi"
+                                                    value="{{ $resep->jumlah_per_porsi }}"
+                                                    min="0.01"
+                                                    step="0.01"
+                                                    style="width:100px; margin:0;"
+                                                    required
+                                                >
 
-                                    @csrf
-                                    @method('DELETE')
+                                                <button type="submit" class="btn-edit">
+                                                    Simpan
+                                                </button>
 
-                                    <button type="submit" class="btn-delete">
-                                        Hapus
-                                    </button>
+                                            </form>
 
-                                </form>
+                                            <form
+                                                action="{{ route('manager.resep.destroy', $resep->id_resep) }}"
+                                                method="POST"
+                                                onsubmit="return confirm('Yakin ingin menghapus bahan ini dari resep?')">
+
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit" class="btn-delete">
+                                                    Hapus
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+
+                                    </div>
+
+                                @endforeach
 
                             </td>
 
@@ -524,7 +593,7 @@
                     @empty
 
                         <tr>
-                            <td colspan="5" style="text-align:center;">
+                            <td colspan="3" style="text-align:center;">
                                 Belum ada data resep.
                             </td>
                         </tr>
