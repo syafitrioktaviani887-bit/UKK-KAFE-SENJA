@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Laravel\Sanctum\HasApiTokens;
 
-class Pelanggan extends Model
+class Pelanggan extends Authenticatable
 {
+    use HasApiTokens;
+
     protected $table = 'pelanggans';
 
     protected $primaryKey = 'id_pelanggan';
@@ -29,5 +32,4 @@ class Pelanggan extends Model
             'harus_ganti_password' => 'boolean',
         ];
     }
-    //
 }

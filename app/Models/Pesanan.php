@@ -11,6 +11,7 @@ class Pesanan extends Model
     protected $primaryKey = 'id_pesanan';
 
     protected $fillable = [
+        'id_pelanggan',
         'nama_pelanggan',
         'nomor_meja',
         'status',
@@ -30,5 +31,13 @@ class Pesanan extends Model
             'id_pesanan'
         );
     }
-    //
+
+    public function pelanggan()
+    {
+        return $this->belongsTo(
+            Pelanggan::class,
+            'id_pelanggan',
+            'id_pelanggan'
+        );
+    }
 }

@@ -266,62 +266,66 @@
 
         <h2>Daftar Pelanggan</h2>
 
-        <div class="table-wrapper">
-            <table>
-                <thead>
+    
+<div class="section" style="margin-bottom: 25px;">
+
+    <h2>Permintaan Reset Password</h2>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama Pelanggan</th>
+                    <th>Nomor HP</th>
+                    <th>Waktu Permintaan</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse($permintaanReset as $index => $permintaan)
                     <tr>
-                        <th>No.</th>
-                        <th>Nama Pelanggan</th>
-                        <th>Nomor HP</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
+                        <td>{{ $index + 1 }}</td>
+                        <td>{{ $permintaan->nama_pelanggan }}</td>
+                        <td>{{ $permintaan->no_hp }}</td>
+                        <td>{{ $permintaan->created_at }}</td>
+                        <td>
+                            <span class="status">
+                                {{ $permintaan->status }}
+                            </span>
+                        </td>
+                        <td>
+                            <form
+                                action="{{ route('kasir.pelanggan.reset.process', $permintaan->id_pelanggan) }}"
+                                method="POST"
+                                onsubmit="return confirm('Yakin ingin mereset password pelanggan ini?')"
+                            >
+                                @csrf
+                                <button type="submit" class="btn-reset">
+                                    Reset Password
+                                </button>
+                            </form>
+                        </td>
                     </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($pelanggans as $index => $pelanggan)
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>{{ $pelanggan->nama_pelanggan }}</td>
-                            <td>{{ $pelanggan->no_hp }}</td>
-                            <td>
-                                <span class="status">
-                                    @if($pelanggan->harus_ganti_password)
-                                        Wajib ganti password
-                                    @else
-                                        Aktif
-                                    @endif
-                                </span>
-                            </td>
-                            <td>
-                                <form action="{{ route('kasir.pelanggan.reset.process', $pelanggan->id_pelanggan) }}"
-                                      method="POST"
-                                      onsubmit="return confirm('Yakin ingin mereset password pelanggan ini?')">
-                                    @csrf
-                                    <button type="submit" class="btn-reset">
-                                        Reset Password
-                                    </button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="empty">
-                                Belum ada pelanggan yang mendaftar.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        <div class="note">
-            <strong>Informasi:</strong>
-            Password sementara dibuat otomatis oleh sistem.
-            Pelanggan harus mengganti password saat login berikutnya.
-        </div>
-
+                @empty
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Belum ada permintaan reset password.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+</div>
+
+
+{{-- DAFTAR PELANGGAN --}}
+<div class="section">
+
+    <h2>Daftar Pelanggan</h2>
 
 </main>
 

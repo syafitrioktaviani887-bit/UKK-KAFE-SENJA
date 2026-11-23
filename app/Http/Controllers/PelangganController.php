@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Pelanggan;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class PelangganController extends Controller
 {
@@ -24,7 +25,26 @@ class PelangganController extends Controller
 
         $pelanggans = Pelanggan::orderBy('nama_pelanggan', 'asc')->get();
 
-        return view('kasir.pelanggan.reset-password', compact('pelanggans'));
+        $permintaanReset = DB::table('permintaan_reset_password')
+    ->join(
+        'pelanggans',
+        'permintaan_reset_password.no_hp',
+        '=',
+        'pelanggans.no_hp'
+    )
+    ->select(
+        'permintaan_reset_password.*',
+        'pelanggans.id_pelanggan',
+        'pelanggans.nama_pelanggan'
+    )
+    ->where('permintaan_reset_password.status', 'Menunggu')
+    ->orderBy('permintaan_reset_password.created_at', 'desc')
+    ->get();
+
+        return view('kasir.pelanggan.reset-password', compact(
+            'pelanggans',
+            'permintaanReset'
+        ));
     }
 
     // Memproses reset password pelanggan
@@ -34,15 +54,21 @@ class PelangganController extends Controller
 
         $pelanggan = Pelanggan::findOrFail($id_pelanggan);
 
-        // Membuat password sementara
         $passwordSementara = Str::random(10);
 
-        // Menyimpan password dan mewajibkan pelanggan menggantinya
         $pelanggan->password = $passwordSementara;
         $pelanggan->harus_ganti_password = true;
         $pelanggan->save();
 
-        // Menampilkan password sementara hanya pada sesi ini
+        // Menyelesaikan permintaan reset pelanggan
+        DB::table('permintaan_reset_password')
+            ->where('no_hp', $pelanggan->no_hp)
+            ->where('status', 'Menunggu')
+            ->update([
+                'status' => 'Selesai',
+                'updated_at' => now(),
+            ]);
+
         return redirect()
             ->route('kasir.pelanggan.reset')
             ->with('password_sementara', $passwordSementara)
