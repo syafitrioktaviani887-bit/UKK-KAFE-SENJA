@@ -263,14 +263,24 @@
                             Rp {{ number_format($menu->harga, 0, ',', '.') }}
                         </div>
 
-                        @if(!$menu->status_aktif)
+                        @if($menu->status_stok === 'Tidak Aktif')
+
                             <span class="status tidak-aktif">
                                 Tidak Aktif
                             </span>
-                        @else
-                            <span class="status tersedia">
-                                Aktif
+
+                        @elseif($menu->status_stok === 'Habis')
+
+                            <span class="status habis">
+                                Habis
                             </span>
+
+                        @else
+
+                            <span class="status tersedia">
+                                Tersedia
+                            </span>
+
                         @endif
 
                     </div>

@@ -18,11 +18,8 @@ class LaporanController extends Controller
 
         $tanggalAkhir = $request->tanggal_akhir
             ?? date('Y-m-d');
-
         
-        
-            //LAPORAN PENJUALAN
-
+        //LAPORAN PENJUALAN
         $pesanans = Pesanan::where('status', 'Selesai')
             ->whereDate('tanggal_pesanan', '>=', $tanggalAwal)
             ->whereDate('tanggal_pesanan', '<=', $tanggalAkhir)

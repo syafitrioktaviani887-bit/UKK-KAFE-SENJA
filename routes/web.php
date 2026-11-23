@@ -75,19 +75,26 @@ Route::middleware(['auth'])->group(function () {
     // DAFTAR MENU KASIR
     Route::get('/kasir/menu', [MenuController::class, 'kasirIndex'])
         ->name('kasir.menu.index');
+
+
+    // IMPORT RESEP
     Route::post('/manager/resep/import', [ResepController::class, 'importCsv'])
-    ->name('manager.resep.import');
+        ->name('manager.resep.import');
+
 
     // DATA PELANGGAN KASIR
     Route::get('/kasir/pelanggan', [PelangganController::class, 'index'])
         ->name('kasir.pelanggan.index');
 
+
     // RESET PASSWORD PELANGGAN
     Route::get('/kasir/reset-password-pelanggan', [PelangganController::class, 'resetPasswordIndex'])
         ->name('kasir.pelanggan.reset');
+
     Route::post('/kasir/reset-password-pelanggan/{id_pelanggan}', [PelangganController::class, 'resetPassword'])
-    ->name('kasir.pelanggan.reset.process');
-    
+        ->name('kasir.pelanggan.reset.process');
+
+
     // DATA RESEP
     Route::get('/manager/resep', [ResepController::class, 'index'])
         ->name('manager.resep.index');
@@ -100,6 +107,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::delete('/manager/resep/{id_resep}', [ResepController::class, 'destroy'])
         ->name('manager.resep.destroy');
+
 
     // STOK MASUK
     Route::get('/manager/stok-masuk', [StokMasukController::class, 'index'])
@@ -114,9 +122,11 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/manager/stok-masuk/{id_stok_masuk}', [StokMasukController::class, 'destroy'])
         ->name('manager.stok_masuk.destroy');
 
+
     // SUPPLIER API
     Route::post('/manager/supplier/ambil-harga', [SupplierController::class, 'ambilHarga'])
         ->name('manager.supplier.ambil_harga');
+
 
     // SISTEM PEMESANAN
     Route::get('/pesanan', [PesananController::class, 'index'])
@@ -130,6 +140,11 @@ Route::middleware(['auth'])->group(function () {
 
     Route::put('/pesanan/{id_pesanan}/batal', [PesananController::class, 'batal'])
         ->name('pesanan.batal');
+
+    // LIHAT STRUK PESANAN
+    Route::get('/pesanan/{id_pesanan}/struk', [PesananController::class, 'lihatStruk'])
+        ->name('pesanan.struk');
+
 
     // LAPORAN MANAGER
     Route::get('/manager/laporan', [LaporanController::class, 'index'])

@@ -151,6 +151,11 @@
             border-color: #795548;
         }
 
+        .form-group select option:disabled {
+            color: #c0392b;
+            background: #f8d7da;
+        }
+
         .menu-item {
             display: grid;
             grid-template-columns: 2fr 1fr auto;
@@ -164,6 +169,7 @@
         }
 
         .btn {
+            display: inline-block;
             border: none;
             padding: 10px 14px;
             border-radius: 5px;
@@ -171,6 +177,8 @@
             cursor: pointer;
             font-size: 13px;
             margin: 2px;
+            text-decoration: none;
+            text-align: center;
         }
 
         .btn-tambah {
@@ -202,6 +210,10 @@
             background: #c0392b;
         }
 
+        .btn-struk {
+            background: #795548;
+        }
+
         .btn:hover {
             opacity: 0.85;
         }
@@ -225,7 +237,7 @@
 
         table {
             width: 100%;
-            min-width: 1000px;
+            min-width: 1100px;
             border-collapse: collapse;
             font-size: 13px;
         }
@@ -388,6 +400,7 @@
         </div>
     @endif
 
+
     {{-- FORM BUAT PESANAN KHUSUS KASIR --}}
     @if(auth()->user()->role === 'kasir')
 
@@ -413,12 +426,14 @@
                         <label>Nomor Meja</label>
                         <select name="nomor_meja" required>
                             <option value="">Pilih Nomor Meja</option>
+
                             @for($i = 1; $i <= 10; $i++)
                                 <option value="{{ $i }}"
                                     {{ old('nomor_meja') == $i ? 'selected' : '' }}>
                                     Meja {{ $i }}
                                 </option>
                             @endfor
+
                         </select>
                     </div>
 
@@ -432,12 +447,20 @@
 
                         <div class="form-group">
                             <label>Pilih Menu</label>
+
                             <select name="menu[0][id_menu]" required>
                                 <option value="">Pilih Menu</option>
 
                                 @foreach($menus as $menu)
-                                    <option value="{{ $menu->id_menu }}">
-                                        {{ $menu->nama_menu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                                    <option
+                                        value="{{ $menu->id_menu }}"
+                                        {{ !$menu->stok_tersedia ? 'disabled' : '' }}>
+
+                                        {{ $menu->nama_menu }}
+                                        - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+
+                                        {{ $menu->stok_tersedia ? '(Tersedia)' : '(Habis)' }}
+
                                     </option>
                                 @endforeach
 
@@ -472,6 +495,7 @@
 
                 <div class="form-group" style="margin-top:25px; max-width:400px;">
                     <label>Metode Pembayaran</label>
+
                     <select name="metode_pembayaran" required>
                         <option value="">Pilih Pembayaran</option>
                         <option value="Tunai">Tunai</option>
@@ -489,6 +513,7 @@
 
     @endif
 
+
     {{-- TABEL DAFTAR PESANAN --}}
     <div class="card">
 
@@ -497,6 +522,7 @@
         <div class="table-wrapper">
 
             <table>
+
                 <thead>
                     <tr>
                         <th>No</th>
@@ -514,6 +540,7 @@
                 <tbody>
 
                     @forelse($pesanans as $pesanan)
+
                         <tr>
 
                             <td>{{ $loop->iteration }}</td>
@@ -526,7 +553,9 @@
                                 {{ $pesanan->nama_pelanggan ?? 'Pelanggan' }}
                             </td>
 
-                            <td>{{ $pesanan->nomor_meja }}</td>
+                            <td>
+                                {{ $pesanan->nomor_meja }}
+                            </td>
 
                             <td>
                                 @foreach($pesanan->detailPesanans as $detail)
@@ -536,26 +565,43 @@
                                 @endforeach
                             </td>
 
-                            <td>{{ $pesanan->metode_pembayaran }}</td>
+                            <td>
+                                {{ $pesanan->metode_pembayaran }}
+                            </td>
 
                             <td>
                                 Rp {{ number_format($pesanan->total, 0, ',', '.') }}
                             </td>
 
                             <td>
+
                                 <span class="status
                                     @if($pesanan->status == 'Baru') baru
                                     @elseif($pesanan->status == 'Diproses') diproses
                                     @elseif($pesanan->status == 'Selesai') selesai
                                     @else dibatalkan
                                     @endif">
+
                                     {{ $pesanan->status }}
+
                                 </span>
+
                             </td>
 
                             <td>
-                                @if(auth()->user()->role === 'kasir')
-                                    <div class="aksi">
+
+                                <div class="aksi">
+
+                                    {{-- TOMBOL LIHAT STRUK --}}
+                                    <a
+                                        href="{{ route('pesanan.struk', $pesanan->id_pesanan) }}"
+                                        class="btn btn-struk"
+                                        target="_blank">
+                                        Lihat Struk
+                                    </a>
+
+                                    {{-- AKSI KHUSUS KASIR --}}
+                                    @if(auth()->user()->role === 'kasir')
 
                                         @if($pesanan->status == 'Baru')
 
@@ -565,7 +611,10 @@
                                                 @csrf
                                                 @method('PUT')
 
-                                                <input type="hidden" name="status" value="Diproses">
+                                                <input
+                                                    type="hidden"
+                                                    name="status"
+                                                    value="Diproses">
 
                                                 <button class="btn btn-proses" type="submit">
                                                     Proses
@@ -576,12 +625,14 @@
                                                 action="{{ route('pesanan.batal', $pesanan->id_pesanan) }}"
                                                 method="POST"
                                                 onsubmit="return confirm('Batalkan pesanan ini?')">
+
                                                 @csrf
                                                 @method('PUT')
 
                                                 <button class="btn btn-batal" type="submit">
                                                     Batalkan
                                                 </button>
+
                                             </form>
 
                                         @elseif($pesanan->status == 'Diproses')
@@ -589,37 +640,43 @@
                                             <form
                                                 action="{{ route('pesanan.status', $pesanan->id_pesanan) }}"
                                                 method="POST">
+
                                                 @csrf
                                                 @method('PUT')
 
-                                                <input type="hidden" name="status" value="Selesai">
+                                                <input
+                                                    type="hidden"
+                                                    name="status"
+                                                    value="Selesai">
 
                                                 <button class="btn btn-selesai" type="submit">
                                                     Selesaikan
                                                 </button>
+
                                             </form>
 
-                                        @else
-                                            <span>-</span>
                                         @endif
 
-                                    </div>
-                                @else
-                                    <span>-</span>
-                                @endif
+                                    @endif
+
+                                </div>
+
                             </td>
 
                         </tr>
 
                     @empty
+
                         <tr>
                             <td colspan="9" class="empty">
                                 Belum ada pesanan.
                             </td>
                         </tr>
+
                     @endforelse
 
                 </tbody>
+
             </table>
 
         </div>
@@ -628,30 +685,44 @@
 
 </main>
 
+
 <script>
     let nomorMenu = 1;
 
     function tambahMenu() {
+
         const daftarMenu = document.getElementById('daftar-menu');
 
         const menuBaru = document.createElement('div');
+
         menuBaru.className = 'menu-item';
 
         menuBaru.innerHTML = `
             <div class="form-group">
                 <label>Pilih Menu</label>
+
                 <select name="menu[${nomorMenu}][id_menu]" required>
                     <option value="">Pilih Menu</option>
+
                     @foreach($menus as $menu)
-                        <option value="{{ $menu->id_menu }}">
-                            {{ $menu->nama_menu }} - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+                        <option
+                            value="{{ $menu->id_menu }}"
+                            {{ !$menu->stok_tersedia ? 'disabled' : '' }}>
+
+                            {{ $menu->nama_menu }}
+                            - Rp {{ number_format($menu->harga, 0, ',', '.') }}
+
+                            {{ $menu->stok_tersedia ? '(Tersedia)' : '(Habis)' }}
+
                         </option>
                     @endforeach
+
                 </select>
             </div>
 
             <div class="form-group">
                 <label>Jumlah</label>
+
                 <input
                     type="number"
                     name="menu[${nomorMenu}][jumlah]"
@@ -660,21 +731,28 @@
                     required>
             </div>
 
-            <button type="button" class="btn btn-hapus" onclick="hapusMenu(this)">
+            <button
+                type="button"
+                class="btn btn-hapus"
+                onclick="hapusMenu(this)">
                 Hapus
             </button>
         `;
 
         daftarMenu.appendChild(menuBaru);
+
         nomorMenu++;
     }
 
+
     function hapusMenu(button) {
+
         const daftarMenu = document.getElementById('daftar-menu');
 
         if (daftarMenu.children.length > 1) {
             button.closest('.menu-item').remove();
         }
+
     }
 </script>
 

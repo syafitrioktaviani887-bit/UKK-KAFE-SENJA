@@ -14,7 +14,7 @@ use App\Models\Bahan;
 
 class PesananController extends Controller
 {
-    // Menampilkan daftar pesanan untuk Manager dan Kasir
+    // MENAMPILKAN DAFTAR PESANAN
     public function index()
     {
         abort_unless(
@@ -28,13 +28,50 @@ class PesananController extends Controller
 
         // Menu aktif hanya dikirim untuk Kasir
         $menus = auth()->user()->role === 'kasir'
-            ? Menu::where('status_aktif', true)->orderBy('nama_menu')->get()
+            ? Menu::with('reseps.bahan')
+                ->where('status_aktif', true)
+                ->orderBy('nama_menu')
+                ->get()
+                ->map(function ($menu) {
+
+                    $menu->stok_tersedia = $menu->reseps->isNotEmpty();
+
+                    foreach ($menu->reseps as $itemResep) {
+                        $bahan = $itemResep->bahan;
+
+                        if (
+                            !$bahan ||
+                            $bahan->stok < $itemResep->jumlah_per_porsi
+                        ) {
+                            $menu->stok_tersedia = false;
+                            break;
+                        }
+                    }
+
+                    return $menu;
+                })
             : collect();
 
         return view('pesanan.index', compact('pesanans', 'menus'));
     }
 
-    // Membuat pesanan hanya untuk Kasir
+
+    // MENAMPILKAN STRUK PESANAN
+    public function lihatStruk($id_pesanan)
+    {
+        abort_unless(
+            in_array(auth()->user()->role, ['kasir', 'manager']),
+            403
+        );
+
+        $pesanan = Pesanan::with('detailPesanans')
+            ->findOrFail($id_pesanan);
+
+        return view('pesanan.struk', compact('pesanan'));
+    }
+
+
+    // MEMBUAT PESANAN HANYA UNTUK KASIR
     public function store(Request $request)
     {
         abort_unless(auth()->user()->role === 'kasir', 403);
@@ -105,26 +142,33 @@ class PesananController extends Controller
                 ->get()
                 ->keyBy('id_bahan');
 
+            // MEMERIKSA SELURUH STOK BAHAN
+            $stokKurang = [];
+
             foreach ($kebutuhanBahan as $idBahan => $kebutuhan) {
                 $bahan = $bahans->get($idBahan);
 
                 if (!$bahan) {
-                    throw ValidationException::withMessages([
-                        'stok' => 'Data bahan tidak ditemukan.',
-                    ]);
+                    $stokKurang[] = 'Data bahan dengan ID ' . $idBahan . ' tidak ditemukan.';
+                    continue;
                 }
 
                 if ($bahan->stok < $kebutuhan) {
-                    throw ValidationException::withMessages([
-                        'stok' => 'Stok ' . $bahan->nama_bahan
-                            . ' tidak mencukupi. Dibutuhkan '
-                            . $kebutuhan . ' ' . $bahan->satuan_dasar
-                            . ', tersedia ' . $bahan->stok . ' '
-                            . $bahan->satuan_dasar . '.',
-                    ]);
+                    $stokKurang[] = 'Stok ' . $bahan->nama_bahan
+                        . ' tidak mencukupi. Dibutuhkan '
+                        . $kebutuhan . ' ' . $bahan->satuan_dasar
+                        . ', tersedia ' . $bahan->stok . ' '
+                        . $bahan->satuan_dasar . '.';
                 }
             }
 
+            if (!empty($stokKurang)) {
+                throw ValidationException::withMessages([
+                    'stok' => implode(' | ', $stokKurang),
+                ]);
+            }
+
+            // PERHITUNGAN PEMBAYARAN
             $biayaLayanan = $subtotal * 0.05;
             $pajak = ($subtotal + $biayaLayanan) * 0.10;
             $total = $subtotal + $biayaLayanan + $pajak;
@@ -141,6 +185,7 @@ class PesananController extends Controller
                 'tanggal_pesanan' => now(),
             ]);
 
+            // MENYIMPAN DETAIL PESANAN
             foreach ($daftarMenu as $item) {
                 DetailPesanan::create([
                     'id_pesanan' => $pesanan->id_pesanan,
@@ -152,6 +197,7 @@ class PesananController extends Controller
                 ]);
             }
 
+            // MENGURANGI STOK BAHAN
             foreach ($kebutuhanBahan as $idBahan => $kebutuhan) {
                 $bahan = $bahans->get($idBahan);
                 $bahan->stok -= $kebutuhan;
@@ -164,7 +210,8 @@ class PesananController extends Controller
             ->with('success', 'Pesanan berhasil dibuat dan stok bahan telah diperbarui.');
     }
 
-    // Mengubah status pesanan hanya untuk Kasir
+
+    // MENGUBAH STATUS PESANAN
     public function updateStatus(Request $request, $id_pesanan)
     {
         abort_unless(auth()->user()->role === 'kasir', 403);
@@ -192,7 +239,8 @@ class PesananController extends Controller
             ->withErrors('Perubahan status pesanan tidak diperbolehkan.');
     }
 
-    // Membatalkan pesanan hanya untuk Kasir
+
+    // MEMBATALKAN PESANAN DAN MENGEMBALIKAN STOK
     public function batal($id_pesanan)
     {
         abort_unless(auth()->user()->role === 'kasir', 403);
