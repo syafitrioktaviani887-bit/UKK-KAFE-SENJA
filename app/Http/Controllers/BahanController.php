@@ -8,7 +8,6 @@ use App\Models\Bahan;
 
 class BahanController extends Controller
 {
-    // Menampilkan seluruh data bahan
     public function index()
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -18,7 +17,6 @@ class BahanController extends Controller
         return view('manager.bahan.index', compact('bahans'));
     }
 
-    // Menampilkan halaman edit
     public function edit($id_bahan)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
@@ -28,7 +26,6 @@ class BahanController extends Controller
         return view('manager.bahan.edit', compact('bahan'));
     }
 
-    // Memperbarui harga, stok, dan stok minimum
     public function update(Request $request, $id_bahan)
     {
         abort_unless(auth()->user()->role === 'manager', 403);
